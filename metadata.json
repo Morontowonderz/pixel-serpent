@@ -1,0 +1,6 @@
+{
+  "name": "Pixel Serpent",
+  "description": "Offline retro arcade snake game with Classic Wrap, deterministic Daily Maze, three authentic LCD and neon skins, and local top-10 leaderboards.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

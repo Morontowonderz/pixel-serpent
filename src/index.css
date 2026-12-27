@@ -1,0 +1,439 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Silkscreen", "JetBrains Mono", monospace;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+:root {
+  /* === Core CRT Surfaces === */
+  --bg-crt-void:        #060E09; /* Outer desktop backdrop / letterbox */
+  --bg-crt-canvas:      #0B1911; /* Primary playfield background */
+  --bg-crt-surface:     #13261B; /* HUD bar, modals, drawer cards */
+  --bg-crt-elevated:    #1A3325; /* Hover states, active pills, selected rows */
+  --bg-scrim:           rgba(6, 14, 9, 0.80); /* Modal / start-overlay dim + 6px blur */
+
+  /* === Grid & Structural Borders === */
+  --border-grid:        #162E20; /* Subtle cell divider inside playfield (decorative) */
+  --border-hairline:    #214230; /* 1px non-interactive card dividers */
+  --border-control:     #487E60; /* 1px interactive control border (~3.3:1 on #13261B) */
+  --border-focus:       #2EE585; /* Keyboard focus ring (2px outline, 2px offset) */
+  --wrap-edge-dash:     #2EE585; /* Classic Wrap dashed perimeter */
+  --wall-edge-solid:    #5B8F72; /* Daily Maze solid wall perimeter */
+
+  /* === Brand Emerald & Game Targets === */
+  --accent-emerald:     #2EE585; /* Primary CTA fill, active streak bar, snake head core */
+  --accent-emerald-hi:  #66F2A8; /* CTA hover, snake eye glint, wrap-portal flash */
+  --accent-emerald-dim: #1D8C53; /* Snake tail segments (clear head-to-tail falloff) */
+  --on-emerald:         #0B1911; /* Primary CTA label text (~10.9:1 on #2EE585) */
+
+  --target-amber:       #FFB547; /* Standard pellet (~10.3:1 on #0B1911) */
+  --target-amber-glow:  rgba(255, 181, 71, 0.28);
+  --target-diamond:     #FFE27A; /* Bonus diamond core (every 5th pellet) */
+  --target-danger:      #FF5C6C; /* Crash flash / destructive reset confirmation / error */
+
+  /* === Typography Neutrals === */
+  --text-primary:       #E8F5ED; /* Scores, headings, modal titles */
+  --text-secondary:     #8FB09C; /* Subtitles, descriptions, inactive tabs (~6.7:1 on #13261B) */
+  --text-muted:         #769684; /* Metadata, BY SHADOWSPARK, legal links (~4.9:1 on #13261B) */
+  --text-disabled:      #426150; /* Disabled Restart on idle start screen */
+
+  /* === Cosmetic Daily Streak Flares (Badges + Share Card Only — Never on Pellets) === */
+  --flare-spark:         #7BE6AE;
+  --flare-spark-edge:    #2EE585;
+  --flare-spark-glow:    rgba(46, 229, 133, 0.22);
+
+  --flare-phosphor:      #49F2D0;
+  --flare-phosphor-edge: #19C2A8;
+  --flare-phosphor-glow: rgba(73, 242, 208, 0.28);
+
+  --flare-prism-a:       #4DE8B8;
+  --flare-prism-b:       #6DA8FF;
+  --flare-prism-c:       #C28CFF;
+  --flare-prism-glow:    rgba(109, 168, 255, 0.30);
+
+  --flare-nova-core:     #FFF1B8;
+  --flare-nova-mid:      #FFB547;
+  --flare-nova-edge:     #FF6B8A;
+  --flare-nova-glow:     rgba(255, 181, 71, 0.38);
+
+  /* === CRT Atmosphere & Radii === */
+  --crt-scanline:        rgba(0, 0, 0, 0.14);
+  --crt-vignette:        radial-gradient(ellipse at center, transparent 62%, rgba(4, 10, 6, 0.55) 100%);
+  --radius-sm:           6px;
+  --radius-md:           10px;
+  --radius-lg:           14px;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+    height: 100%;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    overscroll-behavior: none;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--border-focus);
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle LCD dot-matrix overlay for authentic handheld screen feel */
+.lcd-grid-overlay {
+  background-image:
+    linear-gradient(rgba(15, 56, 15, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(15, 56, 15, 0.06) 1px, transparent 1px);
+  background-size: 4px 4px;
+}
+
+/* Calibrated 14% opacity 2px CRT scanlines + soft vignette (zero text blur) */
+.crt-scanlines {
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      var(--crt-scanline) 0px,
+      var(--crt-scanline) 1px,
+      transparent 1px,
+      transparent 2px
+    ),
+    var(--crt-vignette);
+}
+
+@keyframes ps-sheet-up {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes ps-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes ps-ready-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.22);
+    opacity: 0.72;
+  }
+}
+
+.animate-sheet-up {
+  animation: ps-sheet-up 200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-fade-in {
+  animation: ps-fade-in 180ms ease-out forwards;
+}
+
+.animate-ready-dot {
+  animation: ps-ready-pulse 2s ease-in-out infinite;
+}
+
+.streak-pill-hover {
+  position: relative;
+  will-change: transform, box-shadow;
+  transition:
+    transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 220ms ease,
+    border-color 200ms ease,
+    filter 200ms ease,
+    color 200ms ease;
+}
+.streak-pill-hover:hover,
+.streak-pill-hover:focus-visible {
+  z-index: 10;
+  transform: scale(1.06);
+  filter: brightness(1.1);
+  border-color: var(--pill-edge, var(--accent-emerald)) !important;
+  box-shadow:
+    0 0 0 1.5px var(--pill-edge, var(--accent-emerald)),
+    0 0 16px var(--pill-glow, rgba(46, 229, 133, 0.7)),
+    0 0 34px var(--pill-glow-outer, rgba(46, 229, 133, 0.42)),
+    inset 0 0 12px var(--pill-inset, rgba(46, 229, 133, 0.3));
+}
+.streak-pill-hover[data-pill-flare='spark']:hover,
+.streak-pill-hover[data-pill-flare='spark']:focus-visible {
+  border-color: var(--flare-spark-edge) !important;
+  color: var(--flare-spark) !important;
+  box-shadow:
+    0 0 0 1.5px var(--flare-spark-edge),
+    0 0 18px rgba(46, 229, 133, 0.72),
+    0 0 36px rgba(46, 229, 133, 0.4),
+    inset 0 0 12px rgba(46, 229, 133, 0.28);
+}
+.streak-pill-hover[data-pill-flare='ready']:hover,
+.streak-pill-hover[data-pill-flare='ready']:focus-visible {
+  border-color: #ffd07a !important;
+  color: #ffe2a3 !important;
+  box-shadow:
+    0 0 0 1.5px #ffb547,
+    0 0 18px rgba(255, 181, 71, 0.76),
+    0 0 36px rgba(255, 140, 48, 0.46),
+    inset 0 0 12px rgba(255, 181, 71, 0.3);
+}
+.streak-pill-hover[data-pill-flare='phosphor']:hover,
+.streak-pill-hover[data-pill-flare='phosphor']:focus-visible {
+  border-color: var(--flare-phosphor) !important;
+  color: var(--flare-phosphor) !important;
+  animation: ps-phosphor-breathe 2.4s ease-in-out infinite;
+}
+.streak-pill-hover[data-pill-flare='prism']:hover,
+.streak-pill-hover[data-pill-flare='prism']:focus-visible {
+  border-color: var(--flare-prism-b) !important;
+  color: #e8f5ed !important;
+  box-shadow:
+    0 0 0 1.5px var(--flare-prism-a),
+    0 0 18px rgba(109, 168, 255, 0.72),
+    0 0 36px rgba(194, 140, 255, 0.6),
+    inset 0 0 14px rgba(77, 232, 184, 0.3);
+}
+.streak-pill-hover[data-pill-flare='nova']:hover,
+.streak-pill-hover[data-pill-flare='nova']:focus-visible {
+  border-color: var(--flare-nova-core) !important;
+  color: var(--flare-nova-core) !important;
+  animation: ps-nova-corona 1.9s ease-in-out infinite;
+}
+.streak-pill-hover:active {
+  transform: scale(0.97);
+}
+@media (prefers-reduced-motion: reduce) {
+  .streak-pill-hover {
+    transition: box-shadow 200ms ease, border-color 200ms ease;
+  }
+  .streak-pill-hover:hover,
+  .streak-pill-hover:focus-visible,
+  .streak-pill-hover:active {
+    transform: none;
+    animation: none !important;
+  }
+}
+[data-reduced-motion='true'] .streak-pill-hover {
+  transition: box-shadow 200ms ease, border-color 200ms ease;
+}
+[data-reduced-motion='true'] .streak-pill-hover:hover,
+[data-reduced-motion='true'] .streak-pill-hover:focus-visible,
+[data-reduced-motion='true'] .streak-pill-hover:active {
+  transform: none;
+  animation: none !important;
+}
+
+/* =====================================================================
+   Cosmetic Daily Streak Flares (Badges, Streak Modal & Share Cards ONLY)
+   ===================================================================== */
+
+/* Tier 1 — Spark (Day 1 · 1x) */
+.badge-flare-spark {
+  position: relative;
+  overflow: visible;
+  border-color: var(--flare-spark-edge) !important;
+  box-shadow:
+    inset 0 0 8px var(--flare-spark-glow),
+    0 0 8px var(--flare-spark-glow);
+}
+.badge-flare-spark::after {
+  content: '';
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 7px;
+  height: 7px;
+  border-radius: 1.5px;
+  transform: rotate(45deg);
+  background: var(--flare-spark);
+  box-shadow: 0 0 6px var(--flare-spark-edge);
+  pointer-events: none;
+}
+
+/* Tier 2 — Phosphor (Day 3 · 1.25x) */
+@keyframes ps-phosphor-breathe {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 1px var(--flare-phosphor-edge),
+      0 0 0 2px var(--flare-phosphor-glow),
+      0 0 12px var(--flare-phosphor-glow);
+  }
+  50% {
+    box-shadow:
+      0 0 0 1.5px var(--flare-phosphor),
+      0 0 0 4px var(--flare-phosphor-glow),
+      0 0 18px var(--flare-phosphor-glow);
+  }
+}
+
+.badge-flare-phosphor {
+  position: relative;
+  border-color: var(--flare-phosphor) !important;
+  animation: ps-phosphor-breathe 3.2s ease-in-out infinite;
+}
+
+/* Tier 3 — Prism (Day 7 · 1.5x) — GPU-composited rotating conic ring */
+@keyframes ps-prism-orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.badge-flare-prism {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border-color: transparent !important;
+  box-shadow: 0 0 14px var(--flare-prism-glow);
+}
+.badge-flare-prism::before {
+  content: '';
+  position: absolute;
+  inset: -60%;
+  background: conic-gradient(
+    var(--flare-prism-a),
+    var(--flare-prism-b),
+    var(--flare-prism-c),
+    var(--flare-prism-a)
+  );
+  animation: ps-prism-orbit 6s linear infinite;
+  z-index: -2;
+  pointer-events: none;
+}
+.badge-flare-prism::after {
+  content: '';
+  position: absolute;
+  inset: 1.5px;
+  border-radius: inherit;
+  background: var(--bg-crt-surface);
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* Tier 4 — Nova (Day 14 · 2x) */
+@keyframes ps-nova-twinkle {
+  0%,
+  100% {
+    opacity: 0.95;
+    transform: rotate(45deg) scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: rotate(45deg) scale(0.7);
+  }
+}
+
+@keyframes ps-nova-corona {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 1.5px var(--flare-nova-mid),
+      0 0 0 3px rgba(255, 107, 138, 0.35),
+      0 0 14px var(--flare-nova-glow);
+  }
+  50% {
+    box-shadow:
+      0 0 0 2px var(--flare-nova-core),
+      0 0 0 4px rgba(255, 107, 138, 0.55),
+      0 0 22px var(--flare-nova-glow);
+  }
+}
+
+.badge-flare-nova {
+  position: relative;
+  overflow: visible;
+  border-color: var(--flare-nova-mid) !important;
+  animation: ps-nova-corona 2.4s ease-in-out infinite;
+}
+.badge-flare-nova::before,
+.badge-flare-nova::after {
+  content: '';
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 1px;
+  background: var(--flare-nova-core);
+  box-shadow: 0 0 6px var(--flare-nova-edge);
+  pointer-events: none;
+  animation: ps-nova-twinkle 2.4s ease-in-out infinite;
+}
+.badge-flare-nova::before {
+  top: -3px;
+  left: -3px;
+}
+.badge-flare-nova::after {
+  bottom: -3px;
+  right: -3px;
+  animation-delay: 1.2s;
+}
+
+/* Reduced motion support: both OS preference and manual override */
+@media (prefers-reduced-motion: reduce) {
+  .animate-sheet-up,
+  .animate-fade-in,
+  .animate-ready-dot,
+  .badge-flare-phosphor,
+  .badge-flare-prism::before,
+  .badge-flare-nova,
+  .badge-flare-nova::before,
+  .badge-flare-nova::after {
+    animation: none !important;
+  }
+  .badge-flare-prism::before {
+    background: linear-gradient(
+      45deg,
+      var(--flare-prism-a),
+      var(--flare-prism-b),
+      var(--flare-prism-c)
+    );
+  }
+}
+
+[data-reduced-motion='true'] .animate-sheet-up,
+[data-reduced-motion='true'] .animate-fade-in,
+[data-reduced-motion='true'] .animate-ready-dot,
+[data-reduced-motion='true'] .badge-flare-phosphor,
+[data-reduced-motion='true'] .badge-flare-prism::before,
+[data-reduced-motion='true'] .badge-flare-nova,
+[data-reduced-motion='true'] .badge-flare-nova::before,
+[data-reduced-motion='true'] .badge-flare-nova::after {
+  animation: none !important;
+}
+[data-reduced-motion='true'] .badge-flare-prism::before {
+  background: linear-gradient(
+    45deg,
+    var(--flare-prism-a),
+    var(--flare-prism-b),
+    var(--flare-prism-c)
+  );
+}
+
+/* Safe area padding for notched Android/iOS standalone PWAs */
+.pb-safe {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+.pt-safe {
+  padding-top: max(0.5rem, env(safe-area-inset-top));
+}

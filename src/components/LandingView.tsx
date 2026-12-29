@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Calendar, FlaskConical } from 'lucide-react';
 import { DailySeed } from '../core/dailySeed';
 import { Cell, Direction } from '../core/types';
+import { OpenAIAdsPreference } from './OpenAIAdsPreference';
 
 interface LandingViewProps {
   onPlayNow: () => void;
@@ -328,8 +329,9 @@ export const LandingView: React.FC<LandingViewProps> = ({
               </button>
             </div>
             <p>
-              Pixel Serpent runs completely locally with zero accounts, zero cookies or biometrics, and browser-only localStorage. High scores, replays, streaks, and settings never leave your device.
+              Core gameplay works locally without accounts or biometrics. Scores, replays, streaks, and settings are stored in your browser. Optional online labs and sharing use their respective online features.
             </p>
+            <OpenAIAdsPreference />
           </div>
         )}
       </main>

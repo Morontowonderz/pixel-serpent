@@ -24,6 +24,7 @@ import { getBoard } from '../platform/scoreStore';
 import { soundPlayer } from '../platform/soundPlayer';
 import { BadgeIcon } from './BadgeIcon';
 import { ClearScoresControl, PWAInstallButton } from './PWAInstallButton';
+import { OpenAIAdsPreference } from './OpenAIAdsPreference';
 
 export type ModalTab = 'scores' | 'badges' | 'settings' | 'about';
 
@@ -869,7 +870,7 @@ export const BoardAndSettingsModal: React.FC<BoardAndSettingsModalProps> = ({
                   Built by ShadowSpark Technologies
                 </div>
                 <p className="mt-1.5 text-xs leading-relaxed" style={{ color: skin.inkMuted }}>
-                  Pixel Serpent is a zero-bloat arcade experiment from ShadowSpark Labs. Runs use discrete grid ticks, seeded Daily Mazes, and deterministic input-log replays so scores stay auditable and every failure stays honest. Local saves stay in your browser—no tracking pixels, no forced sign-ups.
+                  Pixel Serpent is a zero-bloat arcade experiment from ShadowSpark Labs. Runs use discrete grid ticks, seeded Daily Mazes, and deterministic input-log replays so scores stay auditable and every failure stays honest. Local saves stay in your browser, with no forced sign-ups.
                 </p>
 
                 <div
@@ -903,11 +904,12 @@ export const BoardAndSettingsModal: React.FC<BoardAndSettingsModalProps> = ({
                     }}
                   >
                     <div className="text-[10px] font-bold uppercase tracking-[0.08em]" style={{ color: skin.ink }}>
-                      PIXEL SERPENT • LOCAL ONLY
+                      PIXEL SERPENT • GAME PRIVACY
                     </div>
                     <p>
-                      Zero accounts, zero tracking cookies, zero biometrics. Scores, streaks, and replays live strictly inside your browser storage—clearing site data resets them.
+                      No accounts or biometrics are required for core gameplay. Scores, streaks, and replays are stored in your browser; clearing site data resets them. Optional online labs and sharing use online features.
                     </p>
+                    <OpenAIAdsPreference />
                     <div className="flex items-center gap-3 flex-wrap" style={{ color: skin.textMuted }}>
                       <a
                         href="https://shadowspark-tech.com/privacy"
